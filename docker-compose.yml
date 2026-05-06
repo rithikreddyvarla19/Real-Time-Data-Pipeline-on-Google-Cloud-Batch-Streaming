@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gcp-pipeline-postgres
+    environment:
+      POSTGRES_DB: pipeline
+      POSTGRES_USER: pipeline_user
+      POSTGRES_PASSWORD: change-me
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/create_tables.sql:/docker-entrypoint-initdb.d/01_create_tables.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pipeline_user -d pipeline"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  local-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gcp-pipeline-local-runner
+    env_file: .env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+      - ./configs:/app/configs
+    command: ["python", "-m", "src.pipelines.batch_pipeline", "--config", "configs/local_config.yaml", "--events", "1000"]
+
+volumes:
+  postgres_data:
+

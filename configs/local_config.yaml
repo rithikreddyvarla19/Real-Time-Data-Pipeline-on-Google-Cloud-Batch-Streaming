@@ -1,0 +1,15 @@
+mode: local
+project_id: local-simulation
+region: us-central1
+raw_path: data/raw
+cleaned_path: data/cleaned
+curated_path: data/curated
+analytics_path: data/analytics
+dead_letter_path: data/raw
+pubsub_topic: local-ecommerce-events
+pubsub_subscription: local-ecommerce-events-dataflow
+bigquery_dataset: local_ecommerce_analytics
+postgres_dsn: postgresql://pipeline_user:change-me@localhost:5432/pipeline
+window_minutes: 5
+anomaly_purchase_threshold: 5000
+

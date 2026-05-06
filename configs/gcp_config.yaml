@@ -1,0 +1,15 @@
+mode: gcp
+project_id: ${GCP_PROJECT_ID}
+region: us-central1
+raw_path: gs://${GCP_GCS_BUCKET}/raw
+cleaned_path: gs://${GCP_GCS_BUCKET}/cleaned
+curated_path: gs://${GCP_GCS_BUCKET}/curated
+analytics_path: gs://${GCP_GCS_BUCKET}/analytics
+dead_letter_path: gs://${GCP_GCS_BUCKET}/dead-letter
+pubsub_topic: projects/${GCP_PROJECT_ID}/topics/ecommerce-events
+pubsub_subscription: projects/${GCP_PROJECT_ID}/subscriptions/ecommerce-events-dataflow
+bigquery_dataset: ecommerce_analytics
+postgres_dsn: postgresql://USER:PASSWORD@CLOUDSQL_PRIVATE_IP:5432/pipeline
+window_minutes: 5
+anomaly_purchase_threshold: 5000
+
