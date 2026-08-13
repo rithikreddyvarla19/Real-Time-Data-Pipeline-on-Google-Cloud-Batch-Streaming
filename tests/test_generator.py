@@ -11,4 +11,3 @@ def test_generate_event_has_required_fields():
 
 def test_generate_events_count():
     assert len(list(generate_events(25, invalid_rate=0))) == 25
-

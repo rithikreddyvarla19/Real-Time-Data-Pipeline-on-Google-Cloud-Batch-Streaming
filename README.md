@@ -1,6 +1,12 @@
 # Real-Time Data Pipeline on Google Cloud (Batch & Streaming)
 
-Production-style data engineering project demonstrating batch and streaming pipelines on Google Cloud with a fully runnable local simulation.
+Reference implementation of batch and streaming event processing with a runnable local mode and Google Cloud deployment boundaries.
+
+## Constraints and trade-offs
+
+- Local storage simulates cloud services but does not reproduce Pub/Sub ordering or Dataflow retry behavior.
+- Event deduplication is in-memory in local mode and resets between processes.
+- Terraform requires project-specific IAM review, quotas, and cost controls before use.
 
 ## Project Overview
 

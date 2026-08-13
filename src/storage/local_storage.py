@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 
 def read_jsonl(path: str | Path) -> list[dict]:
@@ -26,7 +26,13 @@ def aggregate_analytics(rows: Iterable[dict]) -> list[dict]:
     grouped: dict[tuple, dict] = {}
     users: defaultdict[tuple, set] = defaultdict(set)
     for row in rows:
-        key = (row["event_date"], row["event_hour"], row["country"], row["device_type"], row["event_type"])
+        key = (
+            row["event_date"],
+            row["event_hour"],
+            row["country"],
+            row["device_type"],
+            row["event_type"],
+        )
         grouped.setdefault(
             key,
             {
@@ -46,5 +52,7 @@ def aggregate_analytics(rows: Iterable[dict]) -> list[dict]:
     for key, value in grouped.items():
         value["unique_users"] = len(users[key])
         value["revenue"] = round(value["revenue"], 2)
-    return sorted(grouped.values(), key=lambda item: (item["event_date"], item["event_hour"], item["country"]))
-
+    return sorted(
+        grouped.values(),
+        key=lambda item: (item["event_date"], item["event_hour"], item["country"]),
+    )

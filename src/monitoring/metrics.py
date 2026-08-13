@@ -30,7 +30,9 @@ class PipelineMetrics:
     def export(self, path: str) -> Path:
         output_path = Path(path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        payload = asdict(self) | {"latency_seconds": self.latency_seconds, "health": "healthy" if self.failed_records == 0 else "degraded"}
+        payload = asdict(self) | {
+            "latency_seconds": self.latency_seconds,
+            "health": "healthy" if self.failed_records == 0 else "degraded",
+        }
         output_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         return output_path
-

@@ -39,3 +39,10 @@ def test_validate_event_detects_duplicates():
     assert not result.is_valid
     assert "duplicate_event_id" in result.errors
 
+
+def test_validate_event_rejects_malformed_and_non_finite_order_values():
+    for value in ("not-a-number", float("nan"), float("inf"), -1):
+        event = _valid_event()
+        event["order_value"] = value
+        result = validate_event(event)
+        assert "invalid_order_value" in result.errors

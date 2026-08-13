@@ -10,7 +10,11 @@ from src.lineage.tracker import LineageTracker
 from src.monitoring.metrics import PipelineMetrics
 from src.quality.validators import validate_event
 from src.storage.local_storage import aggregate_analytics, read_jsonl, write_jsonl
-from src.transforms.event_transforms import clean_event, enrich_event, map_to_analytics_row
+from src.transforms.event_transforms import (
+    clean_event,
+    enrich_event,
+    map_to_analytics_row,
+)
 from src.utils.logging_config import configure_logging
 
 LOGGER = logging.getLogger(__name__)
@@ -23,7 +27,9 @@ def run_local_batch(config: PipelineConfig, events: int) -> PipelineMetrics:
 
     raw_file = Path(config.raw_path) / "events.jsonl"
     generate_jsonl(raw_file, events)
-    lineage.record("synthetic_ecommerce_stream", "generate_batch_events", str(raw_file), events)
+    lineage.record(
+        "synthetic_ecommerce_stream", "generate_batch_events", str(raw_file), events
+    )
 
     seen: set[str] = set()
     cleaned_rows: list[dict] = []
@@ -49,15 +55,34 @@ def run_local_batch(config: PipelineConfig, events: int) -> PipelineMetrics:
     write_jsonl(analytics_file, aggregate_analytics(curated_rows))
     write_jsonl(dead_letter_file, dead_letters)
 
-    lineage.record(str(raw_file), "clean_validate_enrich", str(cleaned_file), len(cleaned_rows))
-    lineage.record(str(cleaned_file), "map_curated_schema", str(curated_file), len(curated_rows))
-    lineage.record(str(curated_file), "aggregate_hourly_metrics", str(analytics_file), len(curated_rows))
+    lineage.record(
+        str(raw_file), "clean_validate_enrich", str(cleaned_file), len(cleaned_rows)
+    )
+    lineage.record(
+        str(cleaned_file), "map_curated_schema", str(curated_file), len(curated_rows)
+    )
+    lineage.record(
+        str(curated_file),
+        "aggregate_hourly_metrics",
+        str(analytics_file),
+        len(curated_rows),
+    )
     if dead_letters:
-        lineage.record(str(raw_file), "quality_quarantine", str(dead_letter_file), len(dead_letters), status="rejected")
+        lineage.record(
+            str(raw_file),
+            "quality_quarantine",
+            str(dead_letter_file),
+            len(dead_letters),
+            status="rejected",
+        )
 
     metrics.finish()
     metrics.export(str(Path(config.analytics_path) / "batch_metrics.json"))
-    LOGGER.info("Batch pipeline completed with %s accepted and %s rejected records", metrics.processed_records, metrics.rejected_records)
+    LOGGER.info(
+        "Batch pipeline completed with %s accepted and %s rejected records",
+        metrics.processed_records,
+        metrics.rejected_records,
+    )
     return metrics
 
 
