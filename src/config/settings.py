@@ -28,9 +28,8 @@ class PipelineConfig:
     anomaly_purchase_threshold: float
 
     @classmethod
-    def from_yaml(cls, path: str | Path) -> "PipelineConfig":
+    def from_yaml(cls, path: str | Path) -> PipelineConfig:
         load_dotenv()
         with Path(path).open("r", encoding="utf-8") as handle:
             payload: dict[str, Any] = yaml.safe_load(handle)
         return cls(**payload)
-

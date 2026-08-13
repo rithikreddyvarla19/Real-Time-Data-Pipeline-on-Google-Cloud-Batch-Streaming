@@ -1,2 +1,1 @@
 """Lineage event capture."""
-

@@ -4,9 +4,9 @@ import argparse
 import json
 import random
 import uuid
+from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Iterable
 
 EVENT_TYPES = ["page_view", "search", "add_to_cart", "checkout", "purchase"]
 DEVICE_TYPES = ["desktop", "mobile", "tablet"]
@@ -16,7 +16,9 @@ COUNTRIES = ["US", "CA", "GB", "DE", "IN", "AU"]
 def generate_event(sequence: int, base_time: datetime | None = None) -> dict:
     """Create one realistic ecommerce clickstream event."""
 
-    event_time = (base_time or datetime.now(UTC)) + timedelta(milliseconds=sequence * random.randint(5, 80))
+    event_time = (base_time or datetime.now(UTC)) + timedelta(
+        milliseconds=sequence * random.randint(5, 80)
+    )
     event_type = random.choices(EVENT_TYPES, weights=[55, 20, 12, 8, 5], k=1)[0]
     order_value = round(random.uniform(12, 700), 2) if event_type == "purchase" else 0.0
     return {
@@ -27,11 +29,15 @@ def generate_event(sequence: int, base_time: datetime | None = None) -> dict:
         "session_id": f"session_{random.randint(1, 80000):08d}",
         "event_type": event_type,
         "product_id": f"sku_{random.randint(1, 5000):05d}",
-        "category": random.choice(["electronics", "home", "fashion", "sports", "beauty"]),
+        "category": random.choice(
+            ["electronics", "home", "fashion", "sports", "beauty"]
+        ),
         "device_type": random.choice(DEVICE_TYPES),
         "country": random.choice(COUNTRIES),
         "order_value": order_value,
-        "quantity": random.randint(1, 5) if event_type in {"add_to_cart", "purchase"} else 0,
+        "quantity": random.randint(1, 5)
+        if event_type in {"add_to_cart", "purchase"}
+        else 0,
         "source_system": "synthetic_ecommerce_stream",
     }
 
@@ -66,4 +72,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

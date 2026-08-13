@@ -33,8 +33,12 @@ def enrich_event(event: dict) -> dict:
     enriched["event_date"] = event_time.date().isoformat() if event_time else None
     enriched["event_hour"] = event_time.hour if event_time else None
     enriched["is_revenue_event"] = enriched["event_type"] == "purchase"
-    enriched["revenue"] = enriched["order_value"] if enriched["is_revenue_event"] else 0.0
-    enriched["traffic_segment"] = "international" if enriched.get("country") != "US" else "domestic"
+    enriched["revenue"] = (
+        enriched["order_value"] if enriched["is_revenue_event"] else 0.0
+    )
+    enriched["traffic_segment"] = (
+        "international" if enriched.get("country") != "US" else "domestic"
+    )
     return enriched
 
 
@@ -49,4 +53,3 @@ def map_to_analytics_row(event: dict) -> dict:
         "revenue": event["revenue"],
         "unique_user_key": event["user_id"],
     }
-

@@ -1,6 +1,10 @@
 from datetime import UTC, datetime
 
-from src.transforms.event_transforms import clean_event, enrich_event, map_to_analytics_row
+from src.transforms.event_transforms import (
+    clean_event,
+    enrich_event,
+    map_to_analytics_row,
+)
 
 
 def test_clean_enrich_and_map_event():
@@ -21,4 +25,3 @@ def test_clean_enrich_and_map_event():
     assert enriched["revenue"] == 42.5
     assert row["events"] == 1
     assert row["unique_user_key"] == "user-1"
-

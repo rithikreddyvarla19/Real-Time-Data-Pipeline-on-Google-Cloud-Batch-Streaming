@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
@@ -25,11 +26,15 @@ class ValidationResult:
     errors: list[str]
 
 
-def validate_event(event: dict, seen_event_ids: set[str] | None = None, anomaly_threshold: float = 5000) -> ValidationResult:
+def validate_event(
+    event: dict, seen_event_ids: set[str] | None = None, anomaly_threshold: float = 5000
+) -> ValidationResult:
     """Run schema, null, timestamp, duplicate, and anomaly checks."""
 
     errors: list[str] = []
-    missing = sorted(field for field in REQUIRED_FIELDS if event.get(field) in (None, ""))
+    missing = sorted(
+        field for field in REQUIRED_FIELDS if event.get(field) in (None, "")
+    )
     if missing:
         errors.append(f"missing_required_fields:{','.join(missing)}")
 
@@ -52,9 +57,13 @@ def validate_event(event: dict, seen_event_ids: set[str] | None = None, anomaly_
     if seen_event_ids is not None and event_id:
         seen_event_ids.add(event_id)
 
-    order_value = float(event.get("order_value") or 0)
-    if order_value > anomaly_threshold:
-        errors.append("order_value_anomaly")
+    try:
+        order_value = float(event.get("order_value") or 0)
+        if not math.isfinite(order_value) or order_value < 0:
+            errors.append("invalid_order_value")
+        elif order_value > anomaly_threshold:
+            errors.append("order_value_anomaly")
+    except (TypeError, ValueError):
+        errors.append("invalid_order_value")
 
     return ValidationResult(is_valid=not errors, errors=errors)
-

@@ -36,4 +36,3 @@ def test_streaming_pipeline_writes_outputs(tmp_path):
     assert metrics.processed_records > 0
     assert (tmp_path / "analytics" / "streaming_window_metrics.jsonl").exists()
     assert (tmp_path / "analytics" / "streaming_metrics.json").exists()
-
